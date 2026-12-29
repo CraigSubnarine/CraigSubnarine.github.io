@@ -3,8 +3,7 @@
 // Players send their answers to the host sealed with a key only they and the host share (ECDH, then AES-GCM), so
 // nobody can read or fake someone else's answer off the network. Presence on the channel says who's connected.
 // With ?net=local, a BroadcastChannel stands in for Supabase, so the headless test can run players as tabs.
-const ARCADE_URL = 'https://xatgyulmwulwyizghcuc.supabase.co';
-const ARCADE_KEY = 'sb_publishable_xp9EL9y0Zais0aUlKvirpw_frE_AJCf'; // public by design (the Arcade's key)
+// (ARCADE_URL and ARCADE_KEY, the Arcade's address and public key, come from ../arcade.js.)
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I or O: easy to read out
 const newCode = () => Array.from({ length: 4 }, () => CODE_LETTERS[Math.floor(rand() * CODE_LETTERS.length)]).join('');
 const cleanCode = text => String(text).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16); // custom codes: up to 16 letters or numbers

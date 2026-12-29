@@ -160,11 +160,13 @@
   .teampick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .teampick button { display: flex; flex-direction: column; min-height: 64px; border-left-width: 10px; } .teampick button.on { background: var(--gold); color: #2a1a00; } .teampick small { font-weight: 600; }
   .joker-btn { display: flex; flex-direction: column; min-height: 80px; background: #3a2a00; border-color: var(--gold); } .joker-btn b { font-size: 1.3rem; } .joker-btn small { color: var(--muted); font-weight: 600; }
   .joker.on { text-align: center; }
+  body { --flag-left: 10px; --flag-top: 0px; --flag-bottom: max(10px, env(safe-area-inset-bottom)); padding-bottom: 56px; } .arcade-flag { top: auto !important; } /* the suggestion flag (../arcade.js) */
 </style>
 </head>
 <body>
 <main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+<script src="../arcade.js"></script>
 <script src="js/vendor/qrcode.js"></script>
 <script src="js/core.js"></script>
 <script src="js/quiz.js"></script>

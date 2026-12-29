@@ -26,3 +26,4 @@ function home() {
   else if (room) joinScreen(room);
   else home();
 })();
+createArcade('trivia-night'); // the feedback flag, over every screen
