@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arcade</title>
-<meta name="description" content="Small browser games, built while learning game development.">
+<meta name="description" content="Small browser games for fun by Craig.">
 <meta name="theme-color" content="#0d1021">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
@@ -16,16 +16,28 @@
   main { max-width: 960px; margin: 0 auto; padding: 48px 16px; }
   h1 { margin: 0 0 4px; font-size: 2rem; }
   header p { margin: 0 0 32px; color: var(--muted); }
-  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-  li { background: var(--card); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
-  li img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: #000; }
-  .info { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-  .tag { align-self: flex-start; font-size: .75rem; padding: 2px 8px; border-radius: 999px; background: var(--tag); color: var(--accent); }
-  h2 { margin: 0; font-size: 1.2rem; }
-  .info p { margin: 0; color: var(--muted); flex: 1; }
-  .links { display: flex; gap: 16px; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 640px) { ul { grid-template-columns: repeat(4, 1fr); } }
+  li { position: relative; }
+  /* The whole card is one link to the game; the (i) sits on top of it, beside the link rather than inside it. */
+  .card { display: block; height: 100%; padding: 12px 12px 14px; border-radius: 20px; background: var(--card); color: var(--text); text-align: center; text-decoration: none; transition: transform .15s, background .15s; -webkit-tap-highlight-color: transparent; }
+  .card img { display: block; width: 100%; aspect-ratio: 1; border-radius: 14px; }
+  .card h2 { margin: 12px 0 0; font-size: 1.1rem; line-height: 1.25; }
+  .card:active { transform: scale(.97); }
+  @media (hover: hover) { .card:hover { transform: translateY(-4px); background: var(--tag); } .more:hover::before { background: var(--accent); color: var(--bg); } }
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover, .card:active { transform: none; } }
+  .more { position: absolute; top: 12px; right: 12px; width: 48px; height: 48px; padding: 0; border: 0; background: none; font-size: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .more::before { content: "i"; position: absolute; top: 7px; right: 7px; width: 30px; height: 30px; border-radius: 50%; background: var(--bg); color: var(--text); font: italic 700 18px/30px Georgia, serif; }
+  li dialog { width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; padding: 20px; border: 2px solid var(--tag); border-radius: 20px; background: var(--card); color: var(--text); }
+  li dialog::backdrop { background: #05070fcc; }
+  dialog h3 { margin: 0; font-size: 1.4rem; outline: none; } /* focused on opening, so a long one starts at the top */
+  dialog p { margin: 8px 0 16px; color: #c5cae6; }
+  .links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .links a { min-height: 48px; display: flex; align-items: center; padding: 0 20px; border: 2px solid var(--accent); border-radius: 999px; font-weight: 600; text-decoration: none; }
+  .links .play { background: var(--accent); color: var(--bg); }
+  .tag { margin-left: auto; font-size: .8rem; padding: 2px 10px; border-radius: 999px; background: var(--tag); color: var(--accent); }
+  .close { width: 100%; min-height: 48px; margin-top: 12px; border: 0; border-radius: 999px; background: var(--tag); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
   a { color: var(--accent); }
-  .play { font-weight: 600; }
   a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
   .install { font: inherit; font-weight: 600; min-height: 48px; padding: 0 20px; margin: -12px 0 32px; border: 0; border-radius: 999px; background: var(--accent); color: var(--bg); cursor: pointer; }
   header .hint { margin-top: -12px; }
@@ -51,7 +63,7 @@
   <header>
     <h1>Arcade</h1>
     <button type="button" class="flag" data-arcade-suggest aria-label="Send a suggestion"></button>
-    <p>Small browser games, built while learning game development.</p>
+    <p>Small browser games for fun by Craig.</p>
     <button type="button" class="install" id="installBtn" hidden>Install the Arcade app</button>
     <p class="hint" id="iosHint" hidden>Play it like an app: tap Share, then <b>Add to Home Screen</b>.</p>
     <div class="account">
@@ -70,105 +82,89 @@
       </div>
     </div>
   </header>
-  <!-- To add a game: copy one <li>, point the links at the game's repo name, and add a 4:3 screenshot to thumbs/. -->
+  <!-- To add a game: copy one <li>, point the links at the game's repo name, and add a square icon to icons/games/ (same name). The card opens the game; its (i) button opens the dialog. -->
   <ul>
     <li>
-      <a href="/html-party-lime/" tabindex="-1" aria-hidden="true"><img src="thumbs/html-party-lime.jpg" alt=""></a>
-      <div class="info">
-        <span class="tag">HTML</span>
-        <h2>Game Night</h2>
+      <a class="card" href="/html-party-lime/"><img src="/icons/games/html-party-lime.svg" alt=""><h2>Game Night</h2></a>
+      <button type="button" class="more" aria-label="About Game Night">i</button>
+      <dialog aria-label="About Game Night">
+        <h3 tabindex="-1" autofocus>Game Night</h3>
         <p>Party games for a room full of friends, each on their own phone: On Your Head (phone on your forehead, like Heads Up), Imposter (one of you doesn't know the word), Who Am I? (everyone can see your word but you), Punchline (write the funniest answer, then vote) and Broken Telephone (write, draw, describe, pass it on, like Gartic Phone). Host a room and share the code, or put the game on a laptop or TV as a big screen. Family-friendly, with an adults pack.</p>
-        <div class="links">
-          <a class="play" href="/html-party-lime/">Play Game Night</a>
-          <a href="https://github.com/CraigSubnarine/html-party-lime">Source</a>
-        </div>
-      </div>
+        <div class="links"><a class="play" href="/html-party-lime/">Play</a> <a href="https://github.com/CraigSubnarine/html-party-lime">Source</a> <span class="tag">HTML</span></div>
+        <button type="button" class="close">Close</button>
+      </dialog>
     </li>
     <li>
-      <a href="/trivia-night/" tabindex="-1" aria-hidden="true"><img src="thumbs/trivia-night.jpg" alt=""></a>
-      <div class="info">
-        <span class="tag">HTML</span>
-        <h2>Trivia Night</h2>
+      <a class="card" href="/trivia-night/"><img src="/icons/games/trivia-night.svg" alt=""><h2>Trivia Night</h2></a>
+      <button type="button" class="more" aria-label="About Trivia Night">i</button>
+      <dialog aria-label="About Trivia Night">
+        <h3 tabindex="-1" autofocus>Trivia Night</h3>
         <p>Host a quiz night for your group, on Discord, WhatsApp or in the same room. Type your own questions, upload a spreadsheet, or start from the sample quiz: multiple choice, true or false, typed answers and closest-number questions. Play solo or in teams, with rounds, jokers, a speed bonus and a final podium. Pick your own room code, show it on a big screen, and play your sponsors' ads between rounds.</p>
-        <div class="links">
-          <a class="play" href="/trivia-night/">Play Trivia Night</a>
-          <a href="https://github.com/CraigSubnarine/CraigSubnarine.github.io/tree/main/trivia-night">Source</a>
-        </div>
-      </div>
+        <div class="links"><a class="play" href="/trivia-night/">Play</a> <a href="https://github.com/CraigSubnarine/CraigSubnarine.github.io/tree/main/trivia-night">Source</a> <span class="tag">HTML</span></div>
+        <button type="button" class="close">Close</button>
+      </dialog>
     </li>
     <li>
-      <a href="/html-card-lime/" tabindex="-1" aria-hidden="true"><img src="thumbs/html-card-lime.jpg" alt=""></a>
-      <div class="info">
-        <span class="tag">HTML</span>
-        <h2>Card Lime</h2>
+      <a class="card" href="/html-card-lime/"><img src="/icons/games/html-card-lime.svg" alt=""><h2>Card Lime</h2></a>
+      <button type="button" class="more" aria-label="About Card Lime">i</button>
+      <dialog aria-label="About Card Lime">
+        <h3 tabindex="-1" autofocus>Card Lime</h3>
         <p>Card games for a lime with friends: All Fours (Trinidad rules, with your house rules), Kalooki, Rummy, Rommie, President, Hearts, Spades, Texas Hold'em, Five-card draw, Blackjack and Suck the Well. Play against the computer, or host a room and share the code so friends can join from their phones. Computer players fill the empty seats and take over if someone drops out.</p>
-        <div class="links">
-          <a class="play" href="/html-card-lime/">Play Card Lime</a>
-          <a href="https://github.com/CraigSubnarine/html-card-lime">Source</a>
-        </div>
-      </div>
+        <div class="links"><a class="play" href="/html-card-lime/">Play</a> <a href="https://github.com/CraigSubnarine/html-card-lime">Source</a> <span class="tag">HTML</span></div>
+        <button type="button" class="close">Close</button>
+      </dialog>
     </li>
     <li>
-      <a href="/html-jumbie-road/" tabindex="-1" aria-hidden="true"><img src="thumbs/html-jumbie-road.jpg" alt=""></a>
-      <div class="info">
-        <span class="tag">HTML</span>
-        <h2>Jumbie Road</h2>
+      <a class="card" href="/html-jumbie-road/"><img src="/icons/games/html-jumbie-road.svg" alt=""><h2>Jumbie Road</h2></a>
+      <button type="button" class="more" aria-label="About Jumbie Road">i</button>
+      <dialog aria-label="About Jumbie Road">
+        <h3 tabindex="-1" autofocus>Jumbie Road</h3>
         <p>A Caribbean folklore card game. You are the Moko Jumbie, walking the village road from dusk to J'ouvert morning. Build a deck as you go, read what each jumbie will do next, and beat the Soucouyant before dawn. Douens, the Jumbie Bird, La Diablesse, the Lagahoo and more. Your 3rd card each turn hits Rhythm, and jumbies fear salt. A new road every run, plus a Daily road that's the same for everyone.</p>
-        <div class="links">
-          <a class="play" href="/html-jumbie-road/">Play Jumbie Road</a>
-          <a href="https://github.com/CraigSubnarine/html-jumbie-road">Source</a>
-        </div>
-      </div>
+        <div class="links"><a class="play" href="/html-jumbie-road/">Play</a> <a href="https://github.com/CraigSubnarine/html-jumbie-road">Source</a> <span class="tag">HTML</span></div>
+        <button type="button" class="close">Close</button>
+      </dialog>
     </li>
     <li>
-      <a href="/threejs-gulp/" tabindex="-1" aria-hidden="true"><img src="thumbs/threejs-gulp.jpg" alt=""></a>
-      <div class="info">
-        <span class="tag">HTML</span>
-        <h2>Gulp!</h2>
-        <p>A fish-eat-fish game in illustrated 2D, with shaded fish that turn like solid bodies. Eat smaller fish to grow through 12 sizes in one deep reef: small fish near the surface, bigger ones further down, and hunters waiting if you dive too soon. Suck in small fry, leap out of the water for insects while seabirds dive at you, and watch for sea mines, currents and falling rocks. The deep is pitch black until you eat glowing plankton. Some fish flip your controls; extra-life bubbles and Grow Fish help you out. Bonus rounds: all you can eat, and a race through rings. Find the five shards, face the Giant Moray, and open the portal to the Kelp Forest. Play as a shark, barracuda, orca or swordfish, or online with up to 8 fish.</p>
-        <div class="links">
-          <a class="play" href="/threejs-gulp/">Play Gulp!</a>
-          <a href="https://github.com/CraigSubnarine/threejs-gulp">Source</a>
-        </div>
-      </div>
+      <a class="card" href="/threejs-gulp/"><img src="/icons/games/threejs-gulp.svg" alt=""><h2>Gulp!</h2></a>
+      <button type="button" class="more" aria-label="About Gulp!">i</button>
+      <dialog aria-label="About Gulp!">
+        <h3 tabindex="-1" autofocus>Gulp!</h3>
+        <p>A fish-eat-fish game in illustrated 2D, with shaded fish that turn like solid bodies. Eat smaller fish to grow through 12 sizes in five deep seas: small fish near the surface, bigger ones further down, and hunters waiting if you dive too soon. Suck in small fry, leap out of the water for insects while seabirds dive at you, and watch for sea mines, currents and falling rocks. The deep is pitch black until you eat glowing plankton. Some fish flip your controls; extra-life bubbles and Grow Fish help you out. Bonus rounds: all you can eat, and a race through rings. Find the five shards, beat the boss, and open the portal to the next sea: the Sunny Reef, the Kelp Forest, the Open Sea, the Frozen Sea and the Midnight Trench. Play as a shark, barracuda, orca or swordfish, or online with up to 8 fish.</p>
+        <div class="links"><a class="play" href="/threejs-gulp/">Play</a> <a href="https://github.com/CraigSubnarine/threejs-gulp">Source</a> <span class="tag">HTML</span></div>
+        <button type="button" class="close">Close</button>
+      </dialog>
     </li>
     <li>
-      <a href="/phaser-candy-conga/" tabindex="-1" aria-hidden="true"><img src="thumbs/phaser-candy-conga.jpg" alt=""></a>
-      <div class="info">
-        <span class="tag">three.js</span>
-        <h2>Candy Conga</h2>
+      <a class="card" href="/phaser-candy-conga/"><img src="/icons/games/phaser-candy-conga.svg" alt=""><h2>Candy Conga</h2></a>
+      <button type="button" class="more" aria-label="About Candy Conga">i</button>
+      <dialog aria-label="About Candy Conga">
+        <h3 tabindex="-1" autofocus>Candy Conga</h3>
         <p>Glossy 3D candies roll down candy-cane roads to hungry monsters. Fire candies from your gumball machine and pop them in threes; set off a chain reaction for a combo and a surprise power-up. Watch out for jawbreakers. 100+ generated levels with star ratings, plus a Gauntlet mode: every level, 3 stars, as far as you can go.</p>
-        <div class="links">
-          <a class="play" href="/phaser-candy-conga/">Play Candy Conga</a>
-          <a href="https://github.com/CraigSubnarine/phaser-candy-conga">Source</a>
-        </div>
-      </div>
+        <div class="links"><a class="play" href="/phaser-candy-conga/">Play</a> <a href="https://github.com/CraigSubnarine/phaser-candy-conga">Source</a> <span class="tag">three.js</span></div>
+        <button type="button" class="close">Close</button>
+      </dialog>
     </li>
     <li>
-      <a href="/phaser-rewind-patrol/" tabindex="-1" aria-hidden="true"><img src="thumbs/phaser-rewind-patrol.jpg" alt=""></a>
-      <div class="info">
-        <span class="tag">Phaser 3</span>
-        <h2>Rewind Patrol</h2>
+      <a class="card" href="/phaser-rewind-patrol/"><img src="/icons/games/phaser-rewind-patrol.svg" alt=""><h2>Rewind Patrol</h2></a>
+      <button type="button" class="more" aria-label="About Rewind Patrol">i</button>
+      <dialog aria-label="About Rewind Patrol">
+        <h3 tabindex="-1" autofocus>Rewind Patrol</h3>
         <p>1986: a cop gets zapped through time by a busted time machine. A roguelike shooter across 50 waves: every run is a new route through 5 of 11 timelines (from the Stone Age to Rome, the Wild West, Mars and 3000 AD), with bonus vehicle chases, a shop, combos and 10 bosses. Then go home, or go endless.</p>
-        <div class="links">
-          <a class="play" href="/phaser-rewind-patrol/">Play Rewind Patrol</a>
-          <a href="https://github.com/CraigSubnarine/phaser-rewind-patrol">Source</a>
-        </div>
-      </div>
+        <div class="links"><a class="play" href="/phaser-rewind-patrol/">Play</a> <a href="https://github.com/CraigSubnarine/phaser-rewind-patrol">Source</a> <span class="tag">Phaser 3</span></div>
+        <button type="button" class="close">Close</button>
+      </dialog>
     </li>
     <!-- Breakout is hidden from the Arcade (2026-11-13). It's still live at /phaser-breakout/.
          To list it again, delete this comment's opening and closing lines.
     <li>
-      <a href="/phaser-breakout/" tabindex="-1" aria-hidden="true"><img src="thumbs/phaser-breakout.jpg" alt=""></a>
-      <div class="info">
-        <span class="tag">Phaser 3</span>
-        <h2>Breakout</h2>
+      <a class="card" href="/phaser-breakout/"><img src="/icons/games/phaser-breakout.svg" alt=""><h2>Breakout</h2></a>
+      <button type="button" class="more" aria-label="About Breakout">i</button>
+      <dialog aria-label="About Breakout">
+        <h3 tabindex="-1" autofocus>Breakout</h3>
         <p>Bounce the ball and smash the bricks. Each level adds a row and speeds up.</p>
-        <div class="links">
-          <a class="play" href="/phaser-breakout/">Play Breakout</a>
-          <a href="https://github.com/CraigSubnarine/phaser-breakout">Source</a>
-        </div>
-      </div>
+        <div class="links"><a class="play" href="/phaser-breakout/">Play</a> <a href="https://github.com/CraigSubnarine/phaser-breakout">Source</a> <span class="tag">Phaser 3</span></div>
+        <button type="button" class="close">Close</button>
+      </dialog>
     </li>
     -->
   </ul>
@@ -179,6 +175,12 @@
 <script>
   // Installable app: the service worker covers the hub and every game (see sw.js).
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  // Each game's (i): what it is and where its code is, over the page. Close, Esc or a tap outside shuts it.
+  document.querySelectorAll('main li').forEach(li => {
+    const about = li.querySelector('dialog');
+    li.querySelector('.more').addEventListener('click', () => about.showModal());
+    about.addEventListener('click', e => { const r = about.getBoundingClientRect(), outside = e.detail && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); if (outside || e.target.closest('.close')) about.close(); });
+  });
   const installBtn = document.getElementById('installBtn');
   let installEvent;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; installBtn.hidden = false; });

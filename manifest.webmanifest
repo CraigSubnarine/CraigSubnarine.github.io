@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Arcade",
   "short_name": "Arcade",
-  "description": "Small browser games, built while learning game development.",
+  "description": "Small browser games for fun by Craig.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
