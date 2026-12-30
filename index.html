@@ -85,16 +85,14 @@
   <!-- To add a game: copy one <li>, point the links at the game's repo name, and add a square icon to icons/games/ (same name). The card opens the game; its (i) button opens the dialog. -->
   <ul>
     <li>
-      <a href="/html-gauntlet/" tabindex="-1" aria-hidden="true"><img src="thumbs/html-gauntlet.jpg" alt=""></a>
-      <div class="info">
-        <span class="tag">HTML</span>
-        <h2>Gauntlet</h2>
+      <a class="card" href="/html-gauntlet/"><img src="/icons/games/html-gauntlet.svg" alt=""><h2>Gauntlet</h2></a>
+      <button type="button" class="more" aria-label="About Gauntlet">i</button>
+      <dialog aria-label="About Gauntlet">
+        <h3 tabindex="-1" autofocus>Gauntlet</h3>
         <p>Draft a Pokémon team and take on a region: 8 gyms, the Elite Four and the Champion. Battles play out on their own, so the picks and the order are your game. One loss ends the run.</p>
-        <div class="links">
-          <a class="play" href="/html-gauntlet/">Play Gauntlet</a>
-          <a href="https://github.com/CraigSubnarine/html-gauntlet">Source</a>
-        </div>
-      </div>
+        <div class="links"><a class="play" href="/html-gauntlet/">Play</a> <a href="https://github.com/CraigSubnarine/html-gauntlet">Source</a> <span class="tag">HTML</span></div>
+        <button type="button" class="close">Close</button>
+      </dialog>
     </li>
     <li>
       <a class="card" href="/html-party-lime/"><img src="/icons/games/html-party-lime.svg" alt=""><h2>Game Night</h2></a>
