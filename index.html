@@ -18,6 +18,10 @@
   header p { margin: 0 0 32px; color: var(--muted); }
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   @media (min-width: 640px) { ul { grid-template-columns: repeat(4, 1fr); } }
+  ul[hidden], .tabs[hidden] { display: none; }
+  .tabs { display: flex; gap: 8px; margin: 0 0 20px; }
+  .tabs button { flex: 1; max-width: 200px; min-height: 48px; padding: 0 16px; border: 2px solid var(--tag); border-radius: 999px; background: none; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+  .tabs button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--bg); }
   li { position: relative; }
   /* The whole card is one link to the game; the (i) sits on top of it, beside the link rather than inside it. */
   .card { display: block; height: 100%; padding: 12px 12px 14px; border-radius: 20px; background: var(--card); color: var(--text); text-align: center; text-decoration: none; transition: transform .15s, background .15s; -webkit-tap-highlight-color: transparent; }
@@ -82,8 +86,13 @@
       </div>
     </div>
   </header>
-  <!-- To add a game: copy one <li>, point the links at the game's repo name, and add a square icon to icons/games/ (same name). The card opens the game; its (i) button opens the dialog. -->
-  <ul>
+  <!-- To add a game: copy one <li>, point the links at the game's repo name, and add a square icon to icons/games/ (same name). The card opens the game; its (i) button opens the dialog.
+       Learning games go in the #educational list at the bottom. The tabs show once that list has a game. -->
+  <div class="tabs" id="tabs" hidden>
+    <button type="button" data-tab="games" aria-pressed="true">Games</button>
+    <button type="button" data-tab="educational" aria-pressed="false">Educational</button>
+  </div>
+  <ul id="games">
     <li>
       <a class="card" href="/html-board-games/"><img src="/icons/games/html-board-games.svg" alt=""><h2>Board Yard</h2></a>
       <button type="button" class="more" aria-label="About Board Yard">i</button>
@@ -208,6 +217,8 @@
     </li>
     -->
   </ul>
+  <ul id="educational" hidden>
+  </ul>
   <footer><a href="/privacy.html">Privacy</a></footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
@@ -221,6 +232,18 @@
     li.querySelector('.more').addEventListener('click', () => about.showModal());
     about.addEventListener('click', e => { const r = about.getBoundingClientRect(), outside = e.detail && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); if (outside || e.target.closest('.close')) about.close(); });
   });
+  // Two lists, one at a time. The choice is kept, so "Back to Arcade" returns to the tab you left from.
+  function showTab(id) {
+    for (const b of document.querySelectorAll('[data-tab]')) { const on = b.dataset.tab === id; b.setAttribute('aria-pressed', on); document.getElementById(b.dataset.tab).hidden = !on; }
+    try { localStorage.setItem('arcade-tab', id); } catch {}
+  }
+  if (document.querySelector('#educational li')) {
+    document.getElementById('tabs').hidden = false;
+    document.getElementById('tabs').addEventListener('click', e => { if (e.target.dataset.tab) showTab(e.target.dataset.tab); });
+    let tab = 'games';
+    try { tab = localStorage.getItem('arcade-tab'); } catch {}
+    if (tab === 'educational' || location.hash === '#educational') showTab('educational');
+  }
   const installBtn = document.getElementById('installBtn');
   let installEvent;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; installBtn.hidden = false; });
